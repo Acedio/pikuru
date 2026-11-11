@@ -24,6 +24,14 @@ BANK!
   0x7FFF SET-PALETTE-ENTRY
 ;
 
+: TEXT-OVERLAY-COPY-STATUS-LINE
+  BG3-SHADOW-TILEMAP
+  BANK@
+  64 BGTILEMAP-ENTRIES
+  FONT-BG-MAP-BASE MAP-BASE-TO-VRAM-WORD
+  DMA0-VRAM-LONG-TRANSFER
+;
+
 : TEXT-OVERLAY-COPY-BG3
   BG3-SHADOW-TILEMAP BANK@
   FONT-BG-MAP-BASE MAP-BASE-TO-VRAM-WORD
@@ -41,8 +49,7 @@ BANK!
     WHILE
       DROP
     REPEAT
-    \ Convert to text tile offset (missing the first 0x20 control characters).
-    0x20 -
+    ASCII-TO-TILE-OFFSET
     \ Give text tiles priority over others. (bit 5 of $2105 ensures they show
     \ over other backgrounds).
     0x2000 OR I !
@@ -124,15 +131,4 @@ BANK!
   0 TEXT-OVERLAY-NMI-STATE !
 
   BG3-SHADOW-TILEMAP ZERO-BGTILEMAP
-
-TEXT"
-          Press Start!          
-                                
-                                
-                          Acedio
-                       Jason199X
-                    CornetTheory
-"
-
-  PHK SWAP BG3-SHADOW-TILEMAP 0 21 TILEMAP-XY CELLS + 0 DMA0-WRAM-LONG-TRANSFER
 ;

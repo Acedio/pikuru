@@ -113,6 +113,18 @@ BANK!
   ENDCASE
 ;
 
+: COPY-CREDITS
+  TEXT"
+          Press Start!          
+                                
+                                
+                          Acedio
+                       Jason199X
+                    CornetTheory"
+
+  PHK SWAP BG3-SHADOW-TILEMAP 0 21 TILEMAP-XY CELLS + 0 DMA0-WRAM-LONG-TRANSFER
+;
+
 : TITLE-INIT
   0 TITLE-NMI-STATE !
   0 TITLE-TICKS !
@@ -121,6 +133,8 @@ BANK!
   SCROLLING-BG-INIT
 
   TEXT-OVERLAY-INIT
+
+  COPY-CREDITS
 ;
 
 : 2^12/

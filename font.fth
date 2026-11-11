@@ -1,5 +1,10 @@
 REQUIRE std.fth
 
+: ASCII-TO-TILE-OFFSET ( ascii -- tile-offset )
+  \ Convert to text tile offset (missing the first 0x20 control characters).
+  0x20 -
+;
+
 CODE FONT
   lda #.LOWORD(FONT_DATA)
   PUSH_A

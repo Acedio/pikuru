@@ -1,0 +1,76 @@
+REQUIRE std.fth
+
+REQUIRE font.fth
+
+\ Give text tiles priority over others. (bit 5 of $2105 ensures they show over
+\ other backgrounds).
+CHAR 0 ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-0
+CHAR 3 ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-3
+CHAR 6 ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-6
+CHAR 9 ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-9
+CHAR . ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-.
+
+\ Initialize the tiles to "0.00".
+: INIT-TIMER ( last-tile-addr -- )
+  TEXT-TILE-0 OVER !
+  2 - TEXT-TILE-0 OVER !
+  2 - TEXT-TILE-. OVER !
+  2 - TEXT-TILE-0 OVER !
+;
+
+: INCR-TIMER-LOWEST ( addr -- done )
+  DUP @
+
+  DUP TEXT-TILE-0 = IF
+    DROP TEXT-TILE-3 SWAP ! TRUE
+  ;THEN
+
+  DUP TEXT-TILE-3 = IF
+    DROP TEXT-TILE-6 SWAP ! TRUE
+  ;THEN
+
+  TEXT-TILE-6 <> IF
+    \ This is unexpected.
+    DROP BREAKPOINT TRUE
+  ;THEN
+
+  TEXT-TILE-0 SWAP ! FALSE
+;
+
+: INCR-TIMER-DIGIT ( addr -- done )
+  DUP @
+  DUP 0xFF AND 0= IF \ Treat blanks like 0s.
+    DROP TEXT-TILE-0
+  THEN
+  1+
+  DUP TEXT-TILE-9 > IF
+    DROP TEXT-TILE-0 SWAP ! FALSE
+  ELSE
+    SWAP ! TRUE
+  THEN
+;
+
+\ Assumes 30FPS, so increments by 0.033333 each time.
+: INCR-TIMER ( last-tile-addr -- )
+  DUP INCR-TIMER-LOWEST IF
+    DROP
+  ;THEN
+
+  2 - DUP INCR-TIMER-DIGIT IF
+    DROP
+  ;THEN
+
+  \ Skip the decimal.
+  4 - DUP INCR-TIMER-DIGIT IF
+    DROP
+  ;THEN
+
+  2 - DUP INCR-TIMER-DIGIT IF
+    DROP
+  ;THEN
+
+  2 - DUP INCR-TIMER-DIGIT IF
+    \ TODO: Maybe just have this max out? This just wraps for now.
+    DROP
+  ;THEN
+;
