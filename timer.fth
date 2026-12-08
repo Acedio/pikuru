@@ -50,6 +50,37 @@ CHAR . ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-.
   THEN
 ;
 
+\ Must increment by less than 10.
+\ Note that this assumes the digit has already been initialized (between 0-9).
+: INCR-TIMER-DIGIT-BY ( by addr -- done )
+  TUCK @ +
+  DUP TEXT-TILE-9 <= IF
+    SWAP !
+    TRUE
+  ;THEN
+
+  10 - SWAP ! FALSE
+;
+
+
+: INCR-TIMER-SECONDS ( seconds last-tile-addr -- )
+  \ Skip past the decimals.
+  6 -
+
+  TUCK INCR-TIMER-DIGIT-BY IF
+    DROP
+  ;THEN
+
+  2 - DUP INCR-TIMER-DIGIT IF
+    DROP
+  ;THEN
+
+  2 - DUP INCR-TIMER-DIGIT IF
+    \ TODO: Maybe just have this max out? This just wraps for now.
+    DROP
+  ;THEN
+;
+
 \ Assumes 30FPS, so increments by 0.033333 each time.
 : INCR-TIMER ( last-tile-addr -- )
   DUP INCR-TIMER-LOWEST IF
