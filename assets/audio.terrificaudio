@@ -93,6 +93,36 @@
         "last_octave": 6
       },
       "envelope": "adsr 12 2 2 15"
+    },
+    {
+      "name": "trombone",
+      "source": {
+        "type": "brr",
+        "source": "Trombone.brr"
+      },
+      "ignore_gaussian_overflow": false,
+      "pitches": {
+        "type": "octave",
+        "frequency": 250.0,
+        "first_octave": 0,
+        "last_octave": 5
+      },
+      "envelope": "adsr 12 2 2 15"
+    },
+    {
+      "name": "whistle",
+      "source": {
+        "type": "brr",
+        "source": "WhistleG.brr"
+      },
+      "ignore_gaussian_overflow": false,
+      "pitches": {
+        "type": "octave",
+        "frequency": 4023.4375,
+        "first_octave": 2,
+        "last_octave": 7
+      },
+      "envelope": "adsr 12 2 2 15"
     }
   ],
   "default_sfx_flags": {
@@ -101,7 +131,10 @@
   },
   "high_priority_sound_effects": [],
   "sound_effects": [
-    "menu_select"
+    "menu_select",
+    "ready",
+    "go",
+    "drop"
   ],
   "low_priority_sound_effects": [],
   "sound_effect_file": "sound_effects.txt",

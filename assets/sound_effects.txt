@@ -5,3 +5,16 @@
     play_note       g4  $0C
     play_note       c5  $0C
     play_note       b5  $60
+=== ready ===
+    set_instrument  whistle
+
+    play_note       b6 $20
+=== go ===
+    set_instrument  whistle
+
+    play_note       b7 $40
+=== drop ===
+    set_instrument  trombone
+
+    play_note       f4 slur_next $01
+    portamento      b1 keyoff -20 $F0

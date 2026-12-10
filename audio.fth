@@ -45,3 +45,33 @@ CODE AUDIO-PLAY-CHIME
   rts
 END-CODE
 
+CODE AUDIO-PLAY-READY
+  phx
+  A8
+  lda #SFX::ready
+  jsr Tad_QueueSoundEffect
+  A16
+  plx
+  rts
+END-CODE
+
+CODE AUDIO-PLAY-GO
+  phx
+  A8
+  lda #SFX::go
+  jsr Tad_QueueSoundEffect
+  A16
+  plx
+  rts
+END-CODE
+
+CODE AUDIO-PLAY-DROP
+  phx
+  A8
+  lda #SFX::drop
+  jsr Tad_QueueSoundEffect
+  A16
+  plx
+  rts
+END-CODE
+
