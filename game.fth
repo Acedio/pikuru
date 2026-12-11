@@ -9,6 +9,7 @@ REQUIRE oam.fth
 REQUIRE vram.fth
 REQUIRE stage.fth
 REQUIRE title.fth
+REQUIRE end.fth
 
 
 BANK@
@@ -26,6 +27,7 @@ BANK!
 
 0 CONSTANT GAME-STATE-TITLE
 1 CONSTANT GAME-STATE-STAGE
+2 CONSTANT GAME-STATE-END
 
 : SNES-NMI
   \ Skip every other frame for 30FPS.
@@ -68,6 +70,9 @@ BANK!
         GAME-STATE-TITLE OF
           TITLE-NMI
         ENDOF
+        GAME-STATE-END OF
+          END-NMI
+        ENDOF
       ENDCASE
     ENDOF
   ENDCASE
@@ -101,6 +106,9 @@ BANK!
     GAME-STATE-STAGE OF
       STAGE-INIT
     ENDOF
+    GAME-STATE-END OF
+      END-INIT
+    ENDOF
   ENDCASE
 
   AUDIO-PLAY-SONG
@@ -120,6 +128,12 @@ BANK!
       ENDOF
       GAME-STATE-STAGE OF
         STAGE-MAIN IF
+          END-INIT
+          GAME-STATE-END GAME-STATE !
+        THEN
+      ENDOF
+      GAME-STATE-END OF
+        END-MAIN IF
           TITLE-INIT
           GAME-STATE-TITLE GAME-STATE !
         THEN
