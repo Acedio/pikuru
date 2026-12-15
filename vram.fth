@@ -109,7 +109,8 @@ BANK!
 ;
 
 : TILEMAP-XY
-  32 PPU-MULT DROP + ;
+  2* 2* 2* 2* 2* +
+;
 
 ( tiles -- bytes )
 : 2BIT-8X8-TILES

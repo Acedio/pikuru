@@ -5,3 +5,4 @@ REQUIRE std.fth
   DUP 0x0008 AND 0<> IF 0xFFF0 OR THEN \ Sign extend.
 ;
 
+: 2- 2 - ;

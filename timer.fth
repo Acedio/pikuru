@@ -1,6 +1,12 @@
 REQUIRE std.fth
 
 REQUIRE font.fth
+REQUIRE math.fth
+
+BANK@
+LOWRAM BANK!
+CREATE TIMER-ADD-DIGIT-CARRY 1 CELLS ALLOT
+BANK!
 
 \ Give text tiles priority over others. (bit 5 of $2105 ensures they show over
 \ other backgrounds).
@@ -104,4 +110,49 @@ CHAR . ASCII-TO-TILE-OFFSET 0x2000 OR CONSTANT TEXT-TILE-.
     \ TODO: Maybe just have this max out? This just wraps for now.
     DROP
   ;THEN
+;
+
+: DIGIT-OR-ZERO ( value -- value-or-zero-if-non-digit )
+  DUP TEXT-TILE-0 < OVER TEXT-TILE-9 > OR IF
+    DROP TEXT-TILE-0
+  THEN
+;
+
+\ Sets TIMER-ADD-DIGIT-CARRY to the carry result.
+: ADD-TIME-DIGIT ( to-addr from-addr -- )
+  \ Get the from digit value.
+  @ DIGIT-OR-ZERO TEXT-TILE-0 -
+  OVER @ DIGIT-OR-ZERO +
+  TIMER-ADD-DIGIT-CARRY @ IF
+    1+
+  THEN
+  DUP TEXT-TILE-9 > IF
+    10 -
+    TRUE TIMER-ADD-DIGIT-CARRY !
+  ELSE
+    FALSE TIMER-ADD-DIGIT-CARRY !
+  THEN
+  SWAP !
+;
+
+: ADD-TIMERS ( to-addr from-addr -- )
+  FALSE TIMER-ADD-DIGIT-CARRY !
+  6 0 DO
+    2DUP
+    I 2 = IF
+      \ Don't add the decimal points.
+      2DROP
+    ELSE
+      ADD-TIME-DIGIT
+    THEN
+    2- SWAP 2- SWAP
+  LOOP
+  DROP
+  \ Handle overflow to a new final digit.
+  TIMER-ADD-DIGIT-CARRY @ IF
+    DUP @ DIGIT-OR-ZERO 1+
+    SWAP !
+  ELSE
+    DROP
+  THEN
 ;

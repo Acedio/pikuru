@@ -1,5 +1,7 @@
 REQUIRE std.fth
 
+REQUIRE math.fth
+
 \ A time is 6 tiles (words).
 : TIME-RECORDS 2* DUP 2* + CELLS ;
 
@@ -9,8 +11,6 @@ BANK@
 LOWRAM BANK!
 CREATE LEVEL-TIMES 3 TIME-RECORDS ALLOT
 BANK!
-
-: 2- 2 - ;
 
 \ This actually registers the tiles (digits).
 : RECORD-TIME ( low-tile-addr index -- )
@@ -29,4 +29,5 @@ BANK!
     2DUP @ SWAP !
     2- SWAP 2- SWAP
   LOOP
+  2DROP
 ;
