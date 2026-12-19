@@ -3,6 +3,7 @@ REQUIRE std.fth
 REQUIRE cgram.fth
 REQUIRE joypad.fth
 REQUIRE map.fth
+REQUIRE math.fth
 REQUIRE oam.fth
 REQUIRE snes-std.fth
 REQUIRE vram.fth
@@ -96,8 +97,6 @@ BANK!
   1+ DUP CONSTANT PLAYER-STATE-INVINCIBLE
   1+ DUP CONSTANT PLAYER-STATE-FINISHED
 DROP
-
-: 16/ 2/ 2/ 2/ 2/ ; LABEL DIV16
 
 \ sx = ox+c(x+y)    sy = oy+0.5*c(y-x)
 \ Need to multiply 8.8 fixed by 16 and then truncate to an unsigned word, so
@@ -381,7 +380,7 @@ DROP
   DUP 0< IF \ oam-obj box-addr box-z
     2DROP
     -32 0 ROT OAM-OBJECT-COORDS-WITHOUT-NEGX!
-  ELSE \ oam-boj box-addr box-z
+  ELSE \ oam-obj box-addr box-z
     OVER BOX-ISO-X + @
     ROT BOX-ISO-Y + @
     ISO-TO-SCREEN
@@ -1022,6 +1021,35 @@ CONSTANT PIKURU-PANIC-ANIM-FRAMES
   226 SHADOW-OAM-LOWER PLAYER-BOTTOM-OAM-OBJECT OAM-LOWER-OBJECTS + OAM-TILE-NUMBER C!
 ;
 
+: FALLING-BEHIND? ( dx dy -- falling-behind? )
+  <
+;
+
+: SWAP-WORDS-@ ( addr-a addr-b -- )
+  OVER @
+  OVER @
+  SWAP
+  ROT !
+  SWAP !
+;
+
+: SWAP-BOXES ( box-a-addr box-b-addr -- )
+  1 BOXES 0 DO
+    OVER I +
+    OVER I +
+    SWAP-WORDS-@
+  2 +LOOP
+;
+
+: FLIP-BOXES
+  BREAKPOINT
+  NUM-BOXES 2/ 0 DO
+    BOX-DATA I BOXES +
+    BOX-DATA NUM-BOXES I - 1- BOXES +
+    SWAP-BOXES
+  LOOP
+;
+
 : HANDLE-WALKING ( -- )
   HANDLE-JOY
 
@@ -1032,7 +1060,12 @@ CONSTANT PIKURU-PANIC-ANIM-FRAMES
   PLAYER-ISO-X @ PLAYER-ISO-Y @ TOP-BOX-ISO-X @ TOP-BOX-ISO-Y @ COORD-SUB
 
   2DUP PANICKING? IF
-    DROPPED? IF
+    2DUP DROPPED? IF
+      FALLING-BEHIND? IF
+        \ Hack to flip the positions of all the boxes if they're falling behind
+        \ the player so that the boxes priority is correct.
+        FLIP-BOXES
+      THEN
       AUDIO-PLAY-DROP
       ADD-TIMER-DROP-PENALTY
       SHOW-DROP-PENALTY
@@ -1040,7 +1073,9 @@ CONSTANT PIKURU-PANIC-ANIM-FRAMES
       196 SHADOW-OAM-LOWER PLAYER-TOP-OAM-OBJECT OAM-LOWER-OBJECTS + OAM-TILE-NUMBER C!
       228 SHADOW-OAM-LOWER PLAYER-BOTTOM-OAM-OBJECT OAM-LOWER-OBJECTS + OAM-TILE-NUMBER C!
       PLAYER-STATE-DROPPING PLAYER-STATE !
+      EXIT  \ Don't update the box positions.
     ELSE
+      2DROP
       UPDATE-PANICKING-ANIMATION
     THEN
   ELSE

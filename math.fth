@@ -6,3 +6,5 @@ REQUIRE std.fth
 ;
 
 : 2- 2 - ;
+
+: 16/ 2/ 2/ 2/ 2/ ; LABEL DIV16
