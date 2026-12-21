@@ -16,3 +16,14 @@
 
     play_note       f4 slur_next $01
     portamento      b1 keyoff -20 $F0
+=== dash ===
+    set_instrument  hatclosed
+
+    set_volume $FF
+    play_note       b7 $03
+    rest $06
+    set_volume $C0
+    play_note       b7 $03
+    rest $06
+    set_volume $80
+    play_note       b7 $0E

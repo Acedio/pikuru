@@ -674,6 +674,7 @@ DROP
 : HANDLE-JOY
   JOY1-PRESSED @ BUTTON-Y AND IF
     DASH-SPEED PLAYER-DASH !
+    AUDIO-PLAY-DASH
   ELSE
     \ Decay the dash, stopping at 0.
     PLAYER-DASH @ DASH-DECAY -

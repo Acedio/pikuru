@@ -75,3 +75,13 @@ CODE AUDIO-PLAY-DROP
   rts
 END-CODE
 
+CODE AUDIO-PLAY-DASH
+  phx
+  A8
+  lda #SFX::dash
+  jsr Tad_QueueSoundEffect
+  A16
+  plx
+  rts
+END-CODE
+
